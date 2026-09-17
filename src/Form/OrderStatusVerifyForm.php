@@ -177,7 +177,7 @@ class OrderStatusVerifyForm extends FormBase {
     $entered = trim(mb_strtolower($form_state->getValue('email')));
     $expected = trim(mb_strtolower($expected));
 
-    if ($entered !== $expected) {
+    if (!hash_equals($expected, $entered)) {
       // Register the failed attempt against this IP for flood
       // control, then give a generic message that doesn't hint at
       // what the correct email is.

@@ -36,15 +36,18 @@
     {% endfor %}
   </ul>
 
-  {% if order.getShipments is defined %}
-    {% for shipment in order.getShipments %}
-      <p>
-        <strong>{{ 'Shipment status:'|t }}</strong>
-        {{ shipment.getState.getLabel }}
-        {% if shipment.getTrackingCode %}
-          — {{ 'Tracking:'|t }} {{ shipment.getTrackingCode }}
-        {% endif %}
-      </p>
+  {% if order.hasField('shipments') %}
+    {% for item in order.shipments %}
+      {% set shipment = item.entity %}
+      {% if shipment %}
+        <p>
+          <strong>{{ 'Shipment status:'|t }}</strong>
+          {{ shipment.getState.getLabel }}
+          {% if shipment.getTrackingCode %}
+            — {{ 'Tracking:'|t }} {{ shipment.getTrackingCode }}
+          {% endif %}
+        </p>
+      {% endif %}
     {% endfor %}
   {% endif %}
 </div>
