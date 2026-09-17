@@ -23,9 +23,18 @@ form, and defaults to `order-status`.
   the order status page (state, placed date, total, line items,
   shipment/tracking info if applicable).
 
+## Compatibility
+
+| Drupal | Commerce | PHP  |
+|--------|----------|------|
+| 9, 10, 11 | 2.x, 3.x | ≥ 8.1 |
+
+Commerce 3.x targets Drupal 10+. All `OrderInterface` methods used by
+this module are present and unchanged across both major versions.
+
 ## Requirements
 
-- Drupal Commerce (`commerce`, `commerce_order`).
+- Drupal Commerce 2.x or 3.x (`commerce`, `commerce_order`).
 - The contributed [Token module](https://www.drupal.org/project/token),
   used to expose the `[commerce_order:order-status-url]` token (see
   below).
@@ -275,6 +284,11 @@ exists, which is what the points below address.
   this route, so the browser won't leak the UUID-bearing URL to any
   third-party resource the page loads (analytics scripts, embedded
   content, etc.) via the `Referer` header.
+- **Timing-safe email comparison.** The submitted email is compared
+  against the stored order email using `hash_equals()` rather than a
+  plain `===` / `!==` check, eliminating the theoretical risk of a
+  timing side-channel that could otherwise allow character-by-character
+  inference of the correct address.
 - **Rate limiting via Drupal core's Flood API.** Failed email-match
   attempts are throttled per IP address (5 attempts / 15 minutes by
   default — see `OrderStatusVerifyForm::FLOOD_LIMIT` and
@@ -326,3 +340,41 @@ sensitivity of this URL:
   is the one layer this module can influence directly; an external
   cache in front of it needs its own exclusion rule if it doesn't
   already honor Drupal's cache headers.
+
+## Testing
+
+The module ships with PHPUnit unit tests covering the two most
+isolated pieces of logic.
+
+### What is tested
+
+**`RouteSubscriberTest`** — `tests/src/Unit/Routing/`
+
+- Custom path segment is applied to the route.
+- Empty config falls back to the `order-status` default.
+- Leading and trailing slashes are stripped from the stored value.
+- Multi-segment paths (e.g. `guest/orders`) are preserved intact.
+- Absent route in the collection is a no-op (no exception thrown).
+
+**`OrderStatusVerifyFormTest`** — `tests/src/Unit/Form/`
+
+- `captchaEnabled()` returns `false` when the CAPTCHA module is not installed.
+- `captchaEnabled()` returns `true` when the module is present and the config flag is `true`.
+- `captchaEnabled()` returns `false` when the module is present but the config flag is `false`.
+- `validateForm()` short-circuits with an error (and no flood registration) when the stored order email is `NULL`.
+- Correct email passes validation without error or flood registration.
+- Wrong email sets a form error and registers a flood event against the correct constants.
+- Email comparison is case-insensitive (`mb_strtolower` normalisation).
+- Email comparison trims surrounding whitespace.
+- Both normalisations work together.
+
+### Running the tests
+
+From the Drupal site root where this module is installed:
+
+```bash
+./vendor/bin/phpunit web/modules/custom/order_status_url/tests/src/Unit/ --testdox
+```
+
+No database or full Drupal bootstrap is required — these are true unit
+tests that mock all external dependencies.
