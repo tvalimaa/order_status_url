@@ -1,0 +1,12 @@
+parameters:
+    level: 5
+    paths:
+        - src
+        - tests
+    excludePaths:
+        - vendor
+    ignoreErrors:
+        # Commerce module classes are not available as dev dependencies.
+        - '#Drupal\\commerce_order\\#'
+        # new static() in create() is the standard Drupal DI factory pattern.
+        - '#Unsafe usage of new static\(\)#'
