@@ -14,6 +14,9 @@ use Symfony\Component\Routing\RouteCollection;
  */
 class TestRouteSubscriber extends RouteSubscriber {
 
+  /**
+   * Exposes the protected alterRoutes() method for testing.
+   */
   public function doAlterRoutes(RouteCollection $collection): void {
     $this->alterRoutes($collection);
   }
@@ -26,6 +29,9 @@ class TestRouteSubscriber extends RouteSubscriber {
  */
 class RouteSubscriberTest extends UnitTestCase {
 
+  /**
+   * Builds a TestRouteSubscriber with the given config path value.
+   */
   private function buildSubscriber(string $path_config): TestRouteSubscriber {
     $config = $this->createMock(ImmutableConfig::class);
     $config->method('get')
@@ -40,6 +46,9 @@ class RouteSubscriberTest extends UnitTestCase {
     return new TestRouteSubscriber($config_factory);
   }
 
+  /**
+   * Builds a RouteCollection containing the guest order status route.
+   */
   private function collectionWithRoute(): RouteCollection {
     $collection = new RouteCollection();
     $collection->add(

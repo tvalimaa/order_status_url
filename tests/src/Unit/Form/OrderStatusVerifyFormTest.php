@@ -9,6 +9,7 @@ use Drupal\Core\Flood\FloodInterface;
 use Drupal\Core\Form\FormStateInterface;
 use Drupal\order_status_url\Form\OrderStatusVerifyForm;
 use Drupal\Tests\UnitTestCase;
+use PHPUnit\Framework\MockObject\MockObject;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
@@ -16,6 +17,9 @@ use Symfony\Component\DependencyInjection\ContainerInterface;
  */
 class TestOrderStatusVerifyForm extends OrderStatusVerifyForm {
 
+  /**
+   * Exposes the protected captchaEnabled() method for testing.
+   */
   public function isCaptchaEnabled(): bool {
     return $this->captchaEnabled();
   }
@@ -28,11 +32,37 @@ class TestOrderStatusVerifyForm extends OrderStatusVerifyForm {
  */
 class OrderStatusVerifyFormTest extends UnitTestCase {
 
+  /**
+   * The module handler mock.
+   *
+   * @var \Drupal\Core\Extension\ModuleHandlerInterface|\PHPUnit\Framework\MockObject\MockObject
+   */
   private ModuleHandlerInterface $moduleHandler;
+
+  /**
+   * The config factory mock.
+   *
+   * @var \Drupal\Core\Config\ConfigFactoryInterface|\PHPUnit\Framework\MockObject\MockObject
+   */
   private ConfigFactoryInterface $configFactory;
+
+  /**
+   * The flood service mock.
+   *
+   * @var \Drupal\Core\Flood\FloodInterface|\PHPUnit\Framework\MockObject\MockObject
+   */
   private FloodInterface $flood;
+
+  /**
+   * The form under test.
+   *
+   * @var \Drupal\Tests\order_status_url\Unit\Form\TestOrderStatusVerifyForm
+   */
   private TestOrderStatusVerifyForm $form;
 
+  /**
+   * {@inheritdoc}
+   */
   protected function setUp(): void {
     parent::setUp();
 
@@ -50,10 +80,6 @@ class OrderStatusVerifyFormTest extends UnitTestCase {
     $this->form = TestOrderStatusVerifyForm::create($container);
     $this->form->setStringTranslation($this->getStringTranslationStub());
   }
-
-  // -----------------------------------------------------------------------
-  // captchaEnabled()
-  // -----------------------------------------------------------------------
 
   /**
    * @covers ::captchaEnabled
@@ -100,10 +126,6 @@ class OrderStatusVerifyFormTest extends UnitTestCase {
     $this->assertFalse($this->form->isCaptchaEnabled());
   }
 
-  // -----------------------------------------------------------------------
-  // validateForm()
-  // -----------------------------------------------------------------------
-
   /**
    * Builds a FormStateInterface mock pre-loaded with the given emails.
    *
@@ -112,7 +134,7 @@ class OrderStatusVerifyFormTest extends UnitTestCase {
    * @param string $entered
    *   The email the user typed into the form field.
    */
-  private function buildFormState(?string $stored, string $entered): FormStateInterface {
+  private function buildFormState(?string $stored, string $entered): FormStateInterface&MockObject {
     $form_state = $this->createMock(FormStateInterface::class);
     $form_state->method('get')->with('order_email')->willReturn($stored);
     $form_state->method('getValue')->with('email')->willReturn($entered);

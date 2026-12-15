@@ -4,3 +4,11 @@ services:
     arguments: ['@config.factory']
     tags:
       - { name: event_subscriber }
+
+  order_status_url.hooks:
+    class: Drupal\order_status_url\Hook\OrderStatusUrlHooks
+    arguments:
+      - '@token'
+      - '@extension.list.module'
+    calls:
+      - [setStringTranslation, ['@string_translation']]

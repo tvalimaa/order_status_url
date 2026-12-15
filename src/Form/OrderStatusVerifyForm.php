@@ -2,7 +2,6 @@
 
 namespace Drupal\order_status_url\Form;
 
-use Drupal\Core\Config\ConfigFactoryInterface;
 use Drupal\Core\Extension\ModuleHandlerInterface;
 use Drupal\Core\Flood\FloodInterface;
 use Drupal\Core\Form\FormBase;
@@ -44,11 +43,6 @@ class OrderStatusVerifyForm extends FormBase {
    * The module handler.
    */
   protected ModuleHandlerInterface $moduleHandler;
-
-  /**
-   * The config factory.
-   */
-  protected ConfigFactoryInterface $configFactory;
 
   /**
    * The flood service.
